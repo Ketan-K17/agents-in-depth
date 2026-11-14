@@ -5,3 +5,4 @@ test.py
 .sentry-welcomed
 
 __pycache__
+venv/
