@@ -11,7 +11,7 @@ from typing import List, Dict, Any, Optional, Tuple
 from dataclasses import dataclass, field
 from datetime import datetime
 import uuid
-from openai import OpenAI
+from openai import OpenAI, AzureOpenAI
 from config import Config, MemoryMode, openrouter_model_id, PROVIDER_DEFAULT_MODELS
 from memory_manager import create_memory_manager, BaseMemoryManager
 from conversation_history import ConversationHistory, ConversationTurn
@@ -133,8 +133,16 @@ class UserMemoryAgent:
             # Default to Gemini 3.5 Flash, but allow any of the supported models
             self.model = model or "google/gemini-3.5-flash"
             # Supported models: google/gemini-3.5-flash, openai/gpt-5, anthropic/claude-sonnet-4
+        elif self.provider == "azure":
+            self.client = AzureOpenAI(
+                api_key=api_key,
+                azure_endpoint=Config.AZURE_OPENAI_ENDPOINT,
+                api_version=Config.AZURE_OPENAI_API_VERSION
+            )
+            # On Azure the "model" is your deployment name
+            self.model = model or Config.AZURE_OPENAI_DEPLOYMENT
         else:
-            raise ValueError(f"Unsupported provider: {self.provider}. Use 'dashscope'/'qwen'/'bailian', 'siliconflow', 'doubao', 'kimi', 'moonshot', or 'openrouter'")
+            raise ValueError(f"Unsupported provider: {self.provider}. Use 'dashscope'/'qwen'/'bailian', 'siliconflow', 'doubao', 'kimi', 'moonshot', 'openrouter', or 'azure'")
         
         # Initialize memory manager
         self.memory_manager = create_memory_manager(user_id, self.config.memory_mode)

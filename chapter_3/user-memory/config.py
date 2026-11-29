@@ -76,6 +76,12 @@ class Config:
     # DOUBAO_API_KEY. Accept both without copying credentials into local files.
     DOUBAO_API_KEY: str = os.getenv("DOUBAO_API_KEY") or os.getenv("ARK_API_KEY", "")
     OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY", "")
+    AZURE_OPENAI_API_KEY: str = os.getenv("AZURE_OPENAI_API_KEY", "")
+
+    # Azure OpenAI (endpoint + api version + deployment name instead of a base URL)
+    AZURE_OPENAI_ENDPOINT: str = os.getenv("AZURE_OPENAI_ENDPOINT", "")
+    AZURE_OPENAI_API_VERSION: str = os.getenv("AZURE_OPENAI_API_VERSION", "2024-10-21")
+    AZURE_OPENAI_DEPLOYMENT: str = os.getenv("AZURE_OPENAI_DEPLOYMENT", "")
     
     # Base URLs for different providers
     MOONSHOT_BASE_URL: str = "https://api.moonshot.cn/v1"
@@ -143,6 +149,8 @@ class Config:
             return cls.DOUBAO_API_KEY
         elif provider == "openrouter":
             return cls.OPENROUTER_API_KEY
+        elif provider == "azure":
+            return cls.AZURE_OPENAI_API_KEY
         else:
             return None
     
@@ -173,10 +181,16 @@ class Config:
                 print("Please set DOUBAO_API_KEY in .env file or as environment variable")
             elif provider == "openrouter":
                 print("Please set OPENROUTER_API_KEY in .env file or as environment variable")
+            elif provider == "azure":
+                print("Please set AZURE_OPENAI_API_KEY in .env file or as environment variable")
             else:
                 print(f"Unknown provider: {provider}")
             return False
         
+        if provider == "azure" and not (cls.AZURE_OPENAI_ENDPOINT and cls.AZURE_OPENAI_DEPLOYMENT):
+            print("ERROR: AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_DEPLOYMENT must be set for provider 'azure'")
+            return False
+
         if cls.ENABLE_HISTORY_SEARCH and not cls.DIFY_API_KEY:
             print("WARNING: History search enabled but DIFY_API_KEY not set")
             print("History search will be disabled")
@@ -225,6 +239,7 @@ class Config:
         print(f"  SiliconFlow: {'✓ Set' if cls.SILICONFLOW_API_KEY else '✗ Not set'}")
         print(f"  Doubao: {'✓ Set' if cls.DOUBAO_API_KEY else '✗ Not set'}")
         print(f"  OpenRouter: {'✓ Set' if cls.OPENROUTER_API_KEY else '✗ Not set'}")
+        print(f"  Azure OpenAI: {'✓ Set' if cls.AZURE_OPENAI_API_KEY else '✗ Not set'}")
         print(f"  Dify: {'✓ Set' if cls.DIFY_API_KEY else '✗ Not set'}")
         
         print(f"\nLog Level: {cls.LOG_LEVEL}")
