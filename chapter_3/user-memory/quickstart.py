@@ -26,11 +26,8 @@ def quickstart():
     print("=" * 60)
 
     # Check configuration
-    if not Config.MOONSHOT_API_KEY:
-        print("\n❌ ERROR: MOONSHOT_API_KEY not found!")
-        print("\nPlease set up your .env file with:")
-        print("  MOONSHOT_API_KEY=your_api_key_here")
-        print("\nYou can get an API key from: https://platform.moonshot.cn/")
+    if not Config.validate():
+        print("\nCopy env.example to .env and fill in the credentials for your PROVIDER.")
         sys.exit(1)
 
     # Create directories
